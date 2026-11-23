@@ -1,9 +1,11 @@
-import { Module } from '@nestjs/common';
-import { ConsumerSvc, ProducerSvc } from './kafka.service';
-import { FraudDetectionModule } from '@/fraud-detection/fraud-detection.module';
+import { Global, Module } from '@nestjs/common';
+import { KafkaClient } from './kafka.client';
+import { KafkaConsumerService } from './kafka-consumer.service';
+import { KafkaProducerService } from './kafka-producer.service';
 
+@Global()
 @Module({
-    providers :[ConsumerSvc,ProducerSvc,FraudDetectionModule],
-    exports :[ConsumerSvc,ProducerSvc]
+  providers: [KafkaClient, KafkaProducerService, KafkaConsumerService],
+  exports: [KafkaClient, KafkaProducerService, KafkaConsumerService],
 })
 export class KafkaModule {}

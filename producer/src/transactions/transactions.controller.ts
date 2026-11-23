@@ -1,22 +1,29 @@
-import { Controller, Post, Body, HttpException, HttpStatus } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Post,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import { CreateTransactionDto } from './dto/create-transaction.dto';
 import { TransactionsService } from './transactions.service';
-import { TransactionRequestedEvent } from '@/events/transaction-requested.event';
 
 @Controller('transactions')
 export class TransactionsController {
-  constructor(private readonly transactionsService: TransactionsService) {}
-    
+  constructor(private readonly service: TransactionsService) {}
+
+  /** 202: accepted for asynchronous processing. The final result arrives on transaction.succeeded / .failed. */
   @Post()
-  async createTransaction(
-    @Body() body : TransactionRequestedEvent
-  ) {
+  @HttpCode(HttpStatus.ACCEPTED)
+  async create(@Body() body: CreateTransactionDto) {
     try {
-      return await this.transactionsService.transaction(body);
-    } catch (error:any) {
-      if (error.message === 'Insufficient balance') {
-        throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
-      }
-      throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      return await this.service.request(body);
+    } catch {
+      // The original mapped every error to 404.
+      throw new ServiceUnavailableException(
+        'Could not queue the transaction, please retry',
+      );
     }
   }
 }

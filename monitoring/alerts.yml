@@ -1,0 +1,42 @@
+groups:
+  - name: pipeline
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations: { summary: '{{ $labels.job }} is not being scraped' }
+      - alert: DependencyDown
+        expr: dependency_up == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations: { summary: '{{ $labels.service }} cannot reach {{ $labels.dependency }}' }
+      - alert: DeadLettersCreated
+        expr: increase(dlq_published_total[5m]) > 0
+        labels: { severity: warning }
+        annotations: { summary: 'Messages are landing in the DLQ ({{ $labels.reason }})' }
+      - alert: ConsumerLagHigh
+        expr: sum by (group, topic) (kafka_consumer_lag) > 100
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: 'Consumer group {{ $labels.group }} is {{ $value }} messages behind on {{ $labels.topic }}' }
+      - alert: KafkaConsumerDown
+        expr: kafka_consumer_up == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations: { summary: 'Kafka consumer {{ $labels.group }} is not running' }
+      - alert: HighRejectionRate
+        expr: sum(rate(transactions_rejected_total[5m])) / clamp_min(sum(rate(transactions_processed_total[5m])), 0.001) > 0.3
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: 'More than 30% of transactions are being rejected' }
+      - alert: SlowProcessing
+        expr: histogram_quantile(0.95, sum by (le) (rate(transaction_processing_duration_seconds_bucket[5m]))) > 5
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: 'p95 transaction processing time above 5s' }
+      - alert: RetriesSpiking
+        expr: sum(rate(processing_retries_total[5m])) > 1
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: 'Sustained retries - a dependency is flaky' }

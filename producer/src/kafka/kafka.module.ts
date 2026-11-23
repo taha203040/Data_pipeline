@@ -1,10 +1,11 @@
-import { Module } from '@nestjs/common';
-import { KafkaController } from './kafka.controller';
-import { KafkaService, ProducerSvc } from './kafka.service';
+import { Global, Module } from '@nestjs/common';
+import { KafkaClient } from './kafka.client';
+import { KafkaConsumerService } from './kafka-consumer.service';
+import { KafkaProducerService } from './kafka-producer.service';
 
+@Global()
 @Module({
-  controllers: [KafkaController],
-  providers: [KafkaService, ProducerSvc],
-  exports: [ProducerSvc]
+  providers: [KafkaClient, KafkaProducerService, KafkaConsumerService],
+  exports: [KafkaClient, KafkaProducerService, KafkaConsumerService],
 })
-export class KafkaModule { }
+export class KafkaModule {}

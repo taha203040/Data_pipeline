@@ -1,13 +1,10 @@
 import { Module } from '@nestjs/common';
+import { TransactionStateConsumer } from './transaction-state.consumer';
 import { TransactionsController } from './transactions.controller';
-import { TransactionFailedConsumer, TransactionsService } from './transactions.service';
-import { ConsumerSvc, ProducerSvc } from '@/kafka/kafka.service';
-import { Loggsvc } from '@/Logger.svc';
-
+import { TransactionsService } from './transactions.service';
 
 @Module({
-  exports:[TransactionFailedConsumer],
   controllers: [TransactionsController],
-  providers: [TransactionsService , ProducerSvc,TransactionFailedConsumer ,ConsumerSvc , Loggsvc]
+  providers: [TransactionsService, TransactionStateConsumer],
 })
 export class TransactionsModule {}

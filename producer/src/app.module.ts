@@ -1,15 +1,17 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
-import { OutboxModule } from './outbox/outbox.module';
-import { TransactionsModule } from './transactions/transactions.module';
+import { LoggerModule } from './common/logger/logger.module';
+import { AppConfigModule } from './config/config.module';
 import { KafkaModule } from './kafka/kafka.module';
-// import { EventsController } from './events/events.controller';
-// import { EventsModule } from './events/events.module';
+import { MonitoringModule } from './monitoring/monitoring.module';
+import { TransactionsModule } from './transactions/transactions.module';
 
 @Module({
-  imports: [OutboxModule, TransactionsModule, KafkaModule],
-  controllers: [AppController ],
-  providers: [AppService],
+  imports: [
+    AppConfigModule,
+    LoggerModule,
+    MonitoringModule,
+    KafkaModule,
+    TransactionsModule,
+  ],
 })
 export class AppModule {}
